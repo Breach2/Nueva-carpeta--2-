@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CODE HM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: black;
+      --fg: #00ffff;
+      --highlight: #0f0;
+      --card-bg: rgba(0, 255, 255, 0.08);
+    }
+    .light-mode {
+      --bg: #f0f0f0;
+      --fg: #222;
+      --highlight: #1a73e8;
+      --card-bg: #ffffffcc;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      transition: background 0.5s, color 0.5s;
+      overflow-x: hidden;
+    }
+    canvas#matrix {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -2;
+    }
+    .clock {
+      position: fixed;
+      top: 10px;
+      right: 20px;
+      font-size: 24px;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 10px;
+      border: 2px solid var(--fg);
+      border-radius: 5px;
+      z-index: 9999;
+      text-shadow: 0 0 10px var(--fg);
+      animation: pulseClock 2s infinite;
+    }
+    .calendar {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      background: var(--card-bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      padding: 10px;
+      font-size: 14px;
+      z-index: 9999;
+    }
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 220px;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.9);
+      border-right: 2px solid var(--fg);
+      padding-top: 60px;
+      z-index: 1000;
+    }
+    nav a {
+      display: block;
+      padding: 15px;
+      color: var(--fg);
+      text-decoration: none;
+      transition: 0.3s;
+    }
+    nav a:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    header {
+      padding: 40px;
+      text-align: center;
+      border-bottom: 2px solid var(--fg);
+      background: rgba(0, 0, 0, 0.85);
+      text-shadow: 0 0 15px var(--fg);
+    }
+    main {
+      margin-left: 240px;
+      padding: 30px;
+    }
+    section {
+      margin-top: 40px;
+      background: var(--card-bg);
+      padding: 20px;
+      border: 2px solid var(--fg);
+      border-radius: 10px;
+      box-shadow: 0 0 15px var(--fg);
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--highlight);
+      border: 2px solid var(--fg);
+      padding: 10px;
+      font-family: monospace;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border: none;
+      background: var(--fg);
+      color: var(--bg);
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+      box-shadow: 0 0 10px var(--fg);
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    button:hover {
+      background: var(--highlight);
+      transform: scale(1.1);
+      box-shadow: 0 0 20px var(--highlight);
+    }
+    iframe {
+      width: 100%;
+      height: 250px;
+      border: 2px solid var(--fg);
+      margin-top: 10px;
+      background: white;
+    }
+    .music-control, .theme-switcher, .stats-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.85);
+      border: 2px solid var(--fg);
+      border-radius: 10px;
+      padding: 15px;
+      z-index: 9999;
+      margin-bottom: 15px;
+    }
+    .theme-switcher {
+      right: 240px;
+    }
+    .chatbot {
+      margin-top: 30px;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--highlight);
+      border: 2px solid var(--fg);
+    }
+    #spectrum {
+      width: 100%;
+      height: 100px;
+      background: black;
+      display: block;
+    }
+    .translator {
+      position: fixed;
+      top: 10px;
+      left: 250px;
+      z-index: 9999;
+    }
+    .translator select {
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      padding: 5px;
+    }
+    .glitch {
+      color: var(--fg);
+      animation: glitch 1s infinite;
+    }
+    @keyframes glitch {
+      0% { text-shadow: 2px 0 red, -2px 0 cyan; }
+      20% { text-shadow: -2px 0 magenta, 2px 0 lime; }
+      40% { text-shadow: 2px 0 yellow, -2px 0 blue; }
+      60% { text-shadow: -2px 0 orange, 2px 0 violet; }
+      80% { text-shadow: 2px 0 green, -2px 0 pink; }
+      100% { text-shadow: -2px 0 red, 2px 0 cyan; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="clock" id="clock"></div>
+  <div class="calendar" id="calendar"></div>
+  <div class="theme-switcher">
+    <button onclick="toggleTheme()">🌙/☀️ Modo</button>
+  </div>
+  <div class="translator">
+    <select onchange="translatePage(this.value)">
+      <option value="es">🌐 Español</option>
+      <option value="en">🌐 English</option>
+      <option value="fr">🌐 Français</option>
+    </select>
+  </div>
+  <canvas id="spectrum"></canvas>
+  <header>
+    <h1 class="glitch">CODE HM</h1>
+    <p>Explora el futuro de la programación y la tecnología</p>
+  </header>
+  <main>
+    <section>
+      <h2>Editor Interactivo</h2>
+      <select id="language">
+        <option value="html">HTML</option>
+        <option value="js">JavaScript</option>
+        <option value="py">Python</option>
+      </select>
+      <textarea id="editor" rows="10">&lt;h1&gt;Hola NeoTech&lt;/h1&gt;</textarea>
+      <button onclick="runEditorCode()">Ejecutar</button>
+      <iframe id="editorOutput"></iframe>
+    </section>
+  </main>
+  <audio id="bgMusic" loop autoplay>
+    <source src="https://www.bensound.com/bensound-music/bensound-dubstep.mp3" type="audio/mp3">
+  </audio>
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+    }
+    function runEditorCode() {
+      const lang = document.getElementById('language').value;
+      const code = document.getElementById('editor').value;
+      const frame = document.getElementById('editorOutput');
+      let output = "";
+      if (lang === "html") output = code;
+      else if (lang === "js") output = `<script>${code}<\/script>`;
+      else if (lang === "py") output = `<pre>Python no se ejecuta directamente en el navegador :(\n${code}</pre>`;
+      frame.srcdoc = output;
+    }
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const analyser = audioCtx.createAnalyser();
+    const canvas = document.getElementById("spectrum");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = 100;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      const source = audioCtx.createMediaStreamSource(stream);
+      source.connect(analyser);
+      analyser.fftSize = 256;
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      function draw() {
+        requestAnimationFrame(draw);
+        analyser.getByteFrequencyData(dataArray);
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const barWidth = (canvas.width / bufferLength) * 2.5;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const barHeight = dataArray[i];
+          ctx.fillStyle = `rgb(${barHeight+100},${barHeight},255)`;
+          ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+          x += barWidth + 1;
+        }
+      }
+      draw();
+    });
+    function translatePage(lang) {
+      alert("Traducción simulada: " + lang);
+    }
+    const clock = document.getElementById("clock");
+    setInterval(() => {
+      const now = new Date();
+      clock.textContent = now.toLocaleTimeString();
+      document.getElementById("calendar").textContent = now.toLocaleDateString();
+    }, 1000);
+    const matrix = document.getElementById("matrix");
+    const matrixCtx = matrix.getContext("2d");
+    matrix.height = window.innerHeight;
+    matrix.width = window.innerWidth;
+    const chars = "1010010011100110101001".split("");
+    const fontSize = 16;
+    const columns = matrix.width / fontSize;
+    const drops = Array.from({ length: columns }).fill(1);
+    function drawMatrix() {
+      matrixCtx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      matrixCtx.fillRect(0, 0, matrix.width, matrix.height);
+      matrixCtx.fillStyle = "#0f0";
+      matrixCtx.font = fontSize + "px monospace";
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        matrixCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > matrix.height || Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 35);
+   
+    
+    
+  </script>
+</body>
+</html>
